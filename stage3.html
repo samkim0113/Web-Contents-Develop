@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>반응속도 테스트 3단계</title>
+    <style>
+        #BackButton {
+            margin-top: 10px;
+            width: 100%;
+            height: 100px;
+            user-select: none;
+            text-align: center;
+        }
+
+        #GoMain:hover {
+            background-color: rgb(211, 211, 250);
+        }
+
+        #StartButton {
+            margin-top: 10px;
+            width: 100%;
+            height: 100px;
+            user-select: none;
+            text-align: center;
+        }
+
+        #StartGame {
+            background-color: lightgreen;
+            text-align: center;
+            display: block;
+            width: 140px;
+            height: 60px;
+            margin: 0 auto;
+            font-size: 30px;
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            line-height: 60px;
+        }
+
+        #container {
+            text-align: center;
+            margin: 20px auto;
+        }
+    </style>
+</head>
+
+
+<body>
+
+    <div id="container"></div>
+
+    <div id="StartButton">
+        <button id="StartGame">시작하기</button>
+    </div>
+
+
+    <script>
+        let timer3;
+        let thirdStageRows = [4, 5, 6];
+        let  thirdStageCols = [3, 6, 9];
+        let thirdStageScore = [0, 0, 0];
+        let currentThirdStage = 0;
+
+
+        // 랜덤 박스 선택
+        function getRandomBox() {
+            const boxes = document.querySelectorAll(".box3");
+            const index = Math.floor(Math.random() * boxes.length);
+            return boxes[index];
+        }
+
+        // 박스 내 랜덤 좌표 지정
+        function getRandomPositionInBox(box) {
+            const bw = box.clientWidth;
+            const bh = box.clientHeight;
+
+            const x = Math.random() * (bw - 40);
+            const y = Math.random() * (bh - 40);
+
+            return { x, y };
+        }
+        
+        // 타이머 시작
+        function startTimer3() {
+            return Date.now();
+        }
+        // 타이머 끝
+        function endTimer3(start) {
+            return Date.now() - start;
+        }
+
+        // 박스 생성
+        function spawnBoxes3(col, row) {
+            const container = document.getElementById("container");
+            container.innerHTML = "";
+
+            for (let i = 0; i < row; i++) {
+                const r = document.createElement("div");
+                r.className = "row3";
+                container.appendChild(r);
+
+                for (let j = 0; j < col; j++) {
+                    const b = document.createElement("div");
+                    b.className = "box3";
+                    b.style.width = "150px";
+                    b.style.height = "100px";
+                    b.style.border = "2px solid black";
+                    b.style.display = "inline-block";
+                    b.style.margin = "10px";
+                    b.style.position = "relative";
+                    b.style.backgroundColor = "white";
+                    r.appendChild(b);
+                }
+            }
+        }
+
+        // 각 라운드마다 버튼 생성 및 점수 기록
+        function spawnThirdStageButton() {
+            const box = getRandomBox();
+            const pos = getRandomPositionInBox(box);
+
+            const btn = document.createElement("div");
+            btn.style.width = "40px";
+            btn.style.height = "40px";
+            btn.style.borderRadius = "50%";
+            btn.style.backgroundColor = "green";
+            btn.style.position = "absolute";
+            btn.style.left = `${pos.x}px`;
+            btn.style.top = `${pos.y}px`;
+            btn.style.cursor = "pointer";
+
+            btn.onclick = () => {
+                const result = endTimer3(timer3);
+                thirdStageScore[currentThirdStage] = result;
+
+                alert(`🎯 ${currentThirdStage + 1}단계 점수: ${result}ms`);
+                goNextThirdStage();
+            };
+
+            box.appendChild(btn);
+            timer3 = startTimer3();
+        }
+
+
+        // 변수 초기화 함수
+        function initThirdStage() {
+            currentThirdStage = 0;
+            thirdStageScore = [0, 0, 0];
+        }
+
+        // 3단계 내 라운드 처리 함수
+        function goNextThirdStage() {
+            currentThirdStage++;
+
+            if (currentThirdStage < thirdStageRows.length) {
+                spawnBoxes3(thirdStageCols[currentThirdStage], thirdStageRows[currentThirdStage]);
+                setTimeout(() => spawnThirdStageButton(), 500);
+            } else {
+                endThirdStageGame();
+            }
+        }
+
+
+        // 3단계 시작 함수
+        function startThirdStageGame() {
+            initThirdStage();
+            spawnBoxes3(thirdStageCols[currentThirdStage], thirdStageRows[currentThirdStage]);
+
+            let delay = Math.floor(Math.random() * (3000 - 500 + 1)) + 500;
+            setTimeout(() => spawnThirdStageButton(), delay);
+
+            changeStartToEnd3();
+        }
+
+
+        // 3단계 끝 함수
+        function endThirdStageGame() {
+            alert(
+                `🎯3단계 결과:\n` +
+                `1단계: ${thirdStageScore[0]}ms\n` +
+                `2단계: ${thirdStageScore[1]}ms\n` +
+                `3단계: ${thirdStageScore[2]}ms\n` +
+                `총점: ${
+                thirdStageScore[0] +
+                thirdStageScore[1] +
+                thirdStageScore[2]
+                }ms`
+            );
+
+            document.getElementById("container").innerHTML = "";
+            changeEndToStart3();
+        }
+
+
+        // 시작 버튼 -> 중지 버튼
+        function changeStartToEnd3() {
+            const btn = document.getElementById("StartGame");
+            btn.style.backgroundColor = "red";
+            btn.textContent = "중지";
+            btn.onclick= endThirdStageGame;
+        }
+
+        // 중지 버튼 -> 시작 버튼
+        function changeEndToStart3() {
+            const btn = document.getElementById("StartGame");
+            btn.style.backgroundColor = "lightgreen";
+            btn.textContent = "시작하기";
+            btn.onclick= endThirdStageGame;
+        }
+
+        // 시작하기 버튼 클릭 시 3단계 게임 시작 
+        document.getElementById("StartGame").onclick = startThirdStageGame;
+    </script>
+
+</body>
+
+</html>
